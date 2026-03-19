@@ -92,6 +92,7 @@ func (a *InstallConfig) Generate(ctx context.Context, parents asset.Parents) err
 	}
 
 	a.Config.AWS = platform.AWS
+	a.Config.Libvirt = platform.Libvirt
 	a.Config.None = platform.None
 	a.Config.OpenStack = platform.OpenStack
 	a.Config.VSphere = platform.VSphere

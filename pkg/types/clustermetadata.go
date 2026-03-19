@@ -7,6 +7,7 @@ import (
 	"github.com/openshift/installer/pkg/types/baremetal"
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/libvirt"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	"github.com/openshift/installer/pkg/types/openstack"
 	"github.com/openshift/installer/pkg/types/ovirt"
@@ -33,6 +34,7 @@ type ClusterMetadata struct {
 type ClusterPlatformMetadata struct {
 	AWS       *aws.Metadata       `json:"aws,omitempty"`
 	OpenStack *openstack.Metadata `json:"openstack,omitempty"`
+	Libvirt   *libvirt.Metadata   `json:"libvirt,omitempty"`
 	Azure     *azure.Metadata     `json:"azure,omitempty"`
 	GCP       *gcp.Metadata       `json:"gcp,omitempty"`
 	IBMCloud  *ibmcloud.Metadata  `json:"ibmcloud,omitempty"`
@@ -53,6 +55,9 @@ func (cpm *ClusterPlatformMetadata) Platform() string {
 	}
 	if cpm.AWS != nil {
 		return aws.Name
+	}
+	if cpm.Libvirt != nil {
+		return libvirt.Name
 	}
 	if cpm.PowerVC != nil {
 		return powervc.Name

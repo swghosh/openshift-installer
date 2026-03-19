@@ -22,6 +22,7 @@ import (
 	"github.com/openshift/installer/pkg/types/external"
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/libvirt"
 	"github.com/openshift/installer/pkg/types/none"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	"github.com/openshift/installer/pkg/types/openstack"
@@ -127,6 +128,11 @@ func osImage(ctx context.Context, ic *installconfig.InstallConfig, machinePool *
 			return rhcos.FindArtifactURL(a)
 		}
 		return "", fmt.Errorf("%s: No ibmcloud build found", streamArchPrefix)
+	case libvirt.Name:
+		if a, ok := streamArch.Artifacts["qemu"]; ok {
+			return rhcos.FindArtifactURL(a)
+		}
+		return "", fmt.Errorf("%s: No qemu build found", streamArchPrefix)
 	case ovirt.Name, openstack.Name, powervc.Name:
 		op := platform.OpenStack
 		if op != nil {

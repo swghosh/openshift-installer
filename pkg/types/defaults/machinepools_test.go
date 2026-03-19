@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/openshift/installer/pkg/types"
+	"github.com/openshift/installer/pkg/types/libvirt"
 )
 
 func defaultMachinePoolWithReplicaCount(name string, replicaCount int) *types.MachinePool {
@@ -98,6 +99,17 @@ func TestSetMahcinePoolDefaults(t *testing.T) {
 			expected: func() *types.MachinePool {
 				p := defaultEdgeMachinePool("test-name")
 				repCount := int64(5)
+				p.Replicas = &repCount
+				return p
+			}(),
+		},
+		{
+			name:     "libvirt replicas",
+			pool:     &types.MachinePool{},
+			platform: &types.Platform{Libvirt: &libvirt.Platform{}},
+			expected: func() *types.MachinePool {
+				p := defaultMachinePool("")
+				repCount := int64(1)
 				p.Replicas = &repCount
 				return p
 			}(),

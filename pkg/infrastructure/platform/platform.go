@@ -23,6 +23,7 @@ import (
 	"github.com/openshift/installer/pkg/types/featuregates"
 	gcptypes "github.com/openshift/installer/pkg/types/gcp"
 	ibmcloudtypes "github.com/openshift/installer/pkg/types/ibmcloud"
+	libvirttypes "github.com/openshift/installer/pkg/types/libvirt"
 	nutanixtypes "github.com/openshift/installer/pkg/types/nutanix"
 	openstacktypes "github.com/openshift/installer/pkg/types/openstack"
 	powervctypes "github.com/openshift/installer/pkg/types/powervc"
@@ -45,6 +46,8 @@ func ProviderForPlatform(platform string, fg featuregates.FeatureGate) (infrastr
 		return clusterapi.InitializeProvider(gcpcapi.Provider{}), nil
 	case ibmcloudtypes.Name:
 		return clusterapi.InitializeProvider(ibmcloudcapi.Provider{}), nil
+	case libvirttypes.Name:
+		return nil, fmt.Errorf("libvirt platform does not yet have a Cluster API infrastructure provider")
 	case nutanixtypes.Name:
 		return clusterapi.InitializeProvider(nutanixcapi.Provider{}), nil
 	case powervstypes.Name:

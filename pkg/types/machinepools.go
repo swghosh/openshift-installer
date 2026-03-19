@@ -6,6 +6,7 @@ import (
 	"github.com/openshift/installer/pkg/types/baremetal"
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/libvirt"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	"github.com/openshift/installer/pkg/types/openstack"
 	"github.com/openshift/installer/pkg/types/ovirt"
@@ -159,6 +160,9 @@ type MachinePoolPlatform struct {
 	// IBMCloud is the configuration used when installing on IBM Cloud.
 	IBMCloud *ibmcloud.MachinePool `json:"ibmcloud,omitempty"`
 
+	// Libvirt is the configuration used when installing on libvirt.
+	Libvirt *libvirt.MachinePool `json:"libvirt,omitempty"`
+
 	// OpenStack is the configuration used when installing on OpenStack.
 	OpenStack *openstack.MachinePool `json:"openstack,omitempty"`
 
@@ -195,6 +199,8 @@ func (p *MachinePoolPlatform) Name() string {
 		return gcp.Name
 	case p.IBMCloud != nil:
 		return ibmcloud.Name
+	case p.Libvirt != nil:
+		return libvirt.Name
 	case p.OpenStack != nil:
 		return openstack.Name
 	case p.VSphere != nil:

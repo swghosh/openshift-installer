@@ -10,6 +10,7 @@ import (
 	baremetaldefaults "github.com/openshift/installer/pkg/types/baremetal/defaults"
 	gcpdefaults "github.com/openshift/installer/pkg/types/gcp/defaults"
 	ibmclouddefaults "github.com/openshift/installer/pkg/types/ibmcloud/defaults"
+	libvirtdefaults "github.com/openshift/installer/pkg/types/libvirt/defaults"
 	nonedefaults "github.com/openshift/installer/pkg/types/none/defaults"
 	nutanixdefaults "github.com/openshift/installer/pkg/types/nutanix/defaults"
 	openstackdefaults "github.com/openshift/installer/pkg/types/openstack/defaults"
@@ -41,6 +42,11 @@ func SetInstallConfigDefaults(c *types.InstallConfig) {
 		} else {
 			c.Networking.MachineNetwork = []types.MachineNetworkEntry{
 				{CIDR: *DefaultMachineCIDR},
+			}
+		}
+		if c.Platform.Libvirt != nil {
+			c.Networking.MachineNetwork = []types.MachineNetworkEntry{
+				{CIDR: *libvirtdefaults.DefaultMachineCIDR},
 			}
 		}
 	}
@@ -109,6 +115,8 @@ func SetInstallConfigDefaults(c *types.InstallConfig) {
 		gcpdefaults.SetPlatformDefaults(c.Platform.GCP)
 	case c.Platform.IBMCloud != nil:
 		ibmclouddefaults.SetPlatformDefaults(c.Platform.IBMCloud)
+	case c.Platform.Libvirt != nil:
+		libvirtdefaults.SetPlatformDefaults(c.Platform.Libvirt)
 	case c.Platform.OpenStack != nil:
 		openstackdefaults.SetPlatformDefaults(c.Platform.OpenStack, c.Networking)
 		// Rather than being standalone, PowerVC has both OpenStack and its own set.

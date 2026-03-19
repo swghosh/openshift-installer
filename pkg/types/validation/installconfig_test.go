@@ -22,6 +22,7 @@ import (
 	"github.com/openshift/installer/pkg/types/external"
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/libvirt"
 	"github.com/openshift/installer/pkg/types/network"
 	"github.com/openshift/installer/pkg/types/none"
 	"github.com/openshift/installer/pkg/types/nutanix"
@@ -102,6 +103,15 @@ func validSSHKey() string {
 func validPowerVSPlatform() *powervs.Platform {
 	return &powervs.Platform{
 		Zone: "dal10",
+	}
+}
+
+func validLibvirtPlatform() *libvirt.Platform {
+	return &libvirt.Platform{
+		URI: "qemu+tcp://192.168.122.1/system",
+		Network: &libvirt.Network{
+			IfName: "tt0",
+		},
 	}
 }
 
@@ -875,16 +885,16 @@ func TestValidateInstallConfig(t *testing.T) {
 				c.Platform = types.Platform{}
 				return c
 			}(),
-			expectedError: `^platform: Invalid value: "": must specify one of the platforms \(aws, azure, baremetal, external, gcp, ibmcloud, none, nutanix, openstack, powervc, powervs, vsphere\)$`,
+			expectedError: `^platform: Invalid value: "": must specify one of the platforms \(aws, azure, baremetal, external, gcp, ibmcloud, libvirt, none, nutanix, openstack, powervc, powervs, vsphere\)$`,
 		},
 		{
 			name: "multiple platforms",
 			installConfig: func() *types.InstallConfig {
 				c := validInstallConfig()
-				c.Platform.IBMCloud = validIBMCloudPlatform()
+				c.Platform.Libvirt = validLibvirtPlatform()
 				return c
 			}(),
-			expectedError: `^platform: Invalid value: "aws": must only specify a single type of platform; cannot use both "aws" and "ibmcloud"$`,
+			expectedError: `^platform: Invalid value: "aws": must only specify a single type of platform; cannot use both "aws" and "libvirt"$`,
 		},
 		{
 			name: "invalid aws platform",
@@ -896,6 +906,28 @@ func TestValidateInstallConfig(t *testing.T) {
 				return c
 			}(),
 			expectedError: `^platform\.aws\.region: Required value: region must be specified$`,
+		},
+		{
+			name: "valid libvirt platform",
+			installConfig: func() *types.InstallConfig {
+				c := validInstallConfig()
+				c.Platform = types.Platform{
+					Libvirt: validLibvirtPlatform(),
+				}
+				return c
+			}(),
+		},
+		{
+			name: "invalid libvirt platform",
+			installConfig: func() *types.InstallConfig {
+				c := validInstallConfig()
+				c.Platform = types.Platform{
+					Libvirt: validLibvirtPlatform(),
+				}
+				c.Platform.Libvirt.URI = ""
+				return c
+			}(),
+			expectedError: `^platform\.libvirt\.uri: Invalid value: "": invalid URI "" \(no scheme\)$`,
 		},
 		{
 			name: "valid none platform",
@@ -2038,6 +2070,16 @@ func TestValidateInstallConfig(t *testing.T) {
 			name: "allowed docker bridge with non-libvirt",
 			installConfig: func() *types.InstallConfig {
 				c := validInstallConfig()
+				c.Networking.MachineNetwork = []types.MachineNetworkEntry{{CIDR: *ipnet.MustParseCIDR("172.17.64.0/18")}}
+				return c
+			}(),
+			expectedError: ``,
+		},
+		{
+			name: "docker bridge not allowed with libvirt",
+			installConfig: func() *types.InstallConfig {
+				c := validInstallConfig()
+				c.Platform = types.Platform{Libvirt: validLibvirtPlatform()}
 				c.Networking.MachineNetwork = []types.MachineNetworkEntry{{CIDR: *ipnet.MustParseCIDR("172.17.64.0/18")}}
 				return c
 			}(),

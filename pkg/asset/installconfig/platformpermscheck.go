@@ -18,6 +18,7 @@ import (
 	"github.com/openshift/installer/pkg/types/external"
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/libvirt"
 	"github.com/openshift/installer/pkg/types/none"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	"github.com/openshift/installer/pkg/types/openstack"
@@ -92,7 +93,7 @@ func (a *PlatformPermsCheck) Generate(ctx context.Context, dependencies asset.Pa
 		// TODO: IBM[#90]: platformpermscheck
 	case powervs.Name:
 		// Nothing needs to be done here
-	case azure.Name, baremetal.Name, external.Name, none.Name, openstack.Name, powervc.Name, ovirt.Name, vsphere.Name, nutanix.Name:
+	case azure.Name, baremetal.Name, libvirt.Name, external.Name, none.Name, openstack.Name, powervc.Name, ovirt.Name, vsphere.Name, nutanix.Name:
 		// no permissions to check
 	default:
 		err = fmt.Errorf("unknown platform type %q", platform)

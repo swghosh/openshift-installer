@@ -11,7 +11,7 @@ import (
 	"github.com/openshift/installer/pkg/types/aws"
 	"github.com/openshift/installer/pkg/types/azure"
 	"github.com/openshift/installer/pkg/types/gcp"
-	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/libvirt"
 	"github.com/openshift/installer/pkg/types/openstack"
 )
 
@@ -103,6 +103,18 @@ func TestValidateMachinePool(t *testing.T) {
 			valid: true,
 		},
 		{
+			name:     "valid libvirt",
+			platform: &types.Platform{Libvirt: &libvirt.Platform{}},
+			pool: func() *types.MachinePool {
+				p := validMachinePool("test-name")
+				p.Platform = types.MachinePoolPlatform{
+					Libvirt: &libvirt.MachinePool{},
+				}
+				return p
+			}(),
+			valid: true,
+		},
+		{
 			name:     "valid openstack",
 			platform: &types.Platform{OpenStack: &openstack.Platform{}},
 			pool: func() *types.MachinePool {
@@ -116,7 +128,7 @@ func TestValidateMachinePool(t *testing.T) {
 		},
 		{
 			name:     "mis-matched platform",
-			platform: &types.Platform{IBMCloud: &ibmcloud.Platform{}},
+			platform: &types.Platform{Libvirt: &libvirt.Platform{}},
 			pool: func() *types.MachinePool {
 				p := validMachinePool("test-name")
 				p.Platform = types.MachinePoolPlatform{
@@ -132,8 +144,8 @@ func TestValidateMachinePool(t *testing.T) {
 			pool: func() *types.MachinePool {
 				p := validMachinePool("test-name")
 				p.Platform = types.MachinePoolPlatform{
-					AWS:      &aws.MachinePool{},
-					IBMCloud: &ibmcloud.MachinePool{},
+					AWS:     &aws.MachinePool{},
+					Libvirt: &libvirt.MachinePool{},
 				}
 				return p
 			}(),
